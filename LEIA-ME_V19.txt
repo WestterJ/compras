@@ -1,0 +1,15 @@
+MINHA LISTA DE COMPRAS V19  (index.html + compras-supabase.js)
+
+LISTA
+- Itens em ordem alfabética dentro de cada categoria (também em Cadastros).
+- Itens com o mesmo nome: aparece um aviso "São o mesmo item?" com Sim, unir / Não, manter separados (a escolha é lembrada).
+- Ao cadastrar um item parecido com um existente, o app pergunta se é o mesmo item antes de criar (OK = usa o existente e volta para a lista).
+CADASTROS
+- Botão 🔀 em cada item: unir com outro item existente, digitando para filtrar. Preços e conversões das notas passam para o item mantido.
+NOTAS FISCAIS
+- Últimas compras: lista com "Ver mais compras"; em cada linha dá para trocar a associação digitando o nome de um item existente.
+- Importação com várias fotos: pergunta se são partes da MESMA nota (junta e ignora linhas repetidas pelo número sequencial da nota) ou, se forem notas diferentes, se são do MESMO supermercado.
+- Linhas repetidas com o mesmo item e o mesmo valor viram um único registro com a quantidade somada (total da compra preservado).
+- Na revisão, além de "Novo" e das sugestões, há "Outro item (digitar)…" para associar a qualquer item existente filtrando pela digitação.
+ATIVIDADE
+- Histórico completo agrupado por dia (Hoje, Ontem, datas), com filtro por data, busca e "Ver mais". O app carrega as últimas 1000 alterações da nuvem.

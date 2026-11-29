@@ -10,3 +10,4 @@
 - V16: corrige categoria perdida ao incluir produto (id duplicado), botão ＋ de preço abre janela própria, ícone do carrinho na aba.
 - V17: botão para tirar foto da nota pela câmera dentro do app; mensagem em português para alta demanda da IA. Nota de 13/11/2026 (23 itens, R$ 284,18) carregada no banco.
 - V18: removido Marcar todos; resumo persistente e orientações nos erros da análise de notas; aviso fixo com "Tentar de novo" quando o salvamento na nuvem falha.
+- V19: ordem alfabética, aviso de itens repetidos/parecidos e união de itens, histórico de atividades por data, importação com várias fotos (mesma nota / mesmo mercado), linhas repetidas somadas, associação a outro item digitando.

@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V18 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V19 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -44,7 +44,7 @@ async function pull(wanted){
   const [it,pu,ac,pr,al,st]=await Promise.all([
     sb.from('shopping_items').select('id,name,is_checked,category_id,product_id').eq('list_id',listId).order('created_at'),
     sb.from('shopping_purchases').select('id,store_name,purchased_at,total_amount,shopping_purchase_items(id,product_id,unit_price,total_price,quantity,unit,product_name)').eq('list_id',listId).order('purchased_at',{ascending:false}).limit(500),
-    sb.from('shopping_activity').select('action,details,created_at').eq('list_id',listId).order('created_at',{ascending:false}).limit(100),
+    sb.from('shopping_activity').select('action,details,created_at').eq('list_id',listId).order('created_at',{ascending:false}).limit(1000),
     sb.from('shopping_products').select('id,name,cycle_days').eq('list_id',listId),
     sb.from('shopping_product_aliases').select('alias,alias_norm,store_norm,store_name,product_id').eq('list_id',listId),
     sb.from('shopping_stores').select('alias,alias_norm,name,sigla').eq('list_id',listId)]);
@@ -223,8 +223,8 @@ sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{
 
 /* ---------- IA: notas fiscais (modo "nota" da edge function dynamic-service) ---------- */
 const shrink=f=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};im.onerror=()=>no(new Error('Imagem inválida: use JPG ou PNG (HEIC do iPhone pode falhar)'));im.src=URL.createObjectURL(f)});
-const SCHEMA={type:'OBJECT',properties:{loja:{type:'STRING'},data:{type:'STRING'},itens:{type:'ARRAY',items:{type:'OBJECT',properties:{nome:{type:'STRING'},quantidade:{type:'NUMBER'},unidade:{type:'STRING'},preco_unitario:{type:'NUMBER'},total:{type:'NUMBER'}},required:['nome','preco_unitario']}}},required:['itens']};
-const SYSTEM='Você extrai dados de fotos de notas fiscais e cupons de supermercado do Brasil. Liste apenas itens legíveis, com nome de produto claro (sem códigos), quantidade, unidade (un, kg, g, L, ml), preço unitário e total em reais como número. A data vai no formato AAAA-MM-DD e a loja é o nome do mercado. Se algo não estiver legível, omita; nunca invente itens.';
+const SCHEMA={type:'OBJECT',properties:{loja:{type:'STRING'},data:{type:'STRING'},itens:{type:'ARRAY',items:{type:'OBJECT',properties:{seq:{type:'NUMBER'},nome:{type:'STRING'},quantidade:{type:'NUMBER'},unidade:{type:'STRING'},preco_unitario:{type:'NUMBER'},total:{type:'NUMBER'}},required:['nome','preco_unitario']}}},required:['itens']};
+const SYSTEM='Você extrai dados de fotos de notas fiscais e cupons de supermercado do Brasil. Liste apenas itens legíveis, com nome de produto claro (sem códigos), quantidade, unidade (un, kg, g, L, ml), preço unitário e total em reais como número. A data vai no formato AAAA-MM-DD e a loja é o nome do mercado. Se algo não estiver legível, omita; nunca invente itens. Em seq informe o número sequencial (SQ) impresso à esquerda de cada item.';
 let ctl=null;
 const friendly=e=>/high demand|alta demanda|overload|unavailable|503/i.test(e)?'O modelo de IA está com alta demanda agora. Costuma passar em poucos minutos.':/quota|429|rate/i.test(e)?'A cota da IA (Gemini) está esgotada ou limitada; confira o plano no Google AI Studio.':/Unterminated|Expected|JSON|formato/i.test(e)?'A IA devolveu uma resposta incompleta ou inválida.':e;
 function parseLoose(t){
@@ -288,7 +288,7 @@ async function runAnalysis(files,keep){
   }
   $('cancelReceiptAI').hidden=true;$('analyzeReceiptPhotos').disabled=false;
   st.textContent=notas.length?'Revise os dados abaixo antes de salvar no histórico.':'Nenhuma nota foi lida; veja o motivo abaixo.';
-  showResumo();if(notas.length)renderNotas();
+  showResumo();consolidar();if(notas.length)renderNotas();
 }
 $('analyzeReceiptPhotos').onclick=()=>runAnalysis([...$('receiptPhotos').files].filter(f=>f.type.startsWith('image/')),false);
 $('retryFailed').onclick=()=>runAnalysis([...falhas],true);
@@ -304,15 +304,28 @@ function match(name,store){
     return{i,s:a.filter(x=>b.some(y=>x.startsWith(y)||y.startsWith(x))).length/Math.sqrt(a.length*b.length)}}).filter(x=>x.s>=.34).sort((x,y)=>y.s-x.s).slice(0,4);
   return{c,st:!c.length||c[0].s<.5?'new':c[0].s>=.85?'ok':'doubt'};
 }
+function consolidar(){
+  if(notas.length<2)return;
+  if(confirm('Você enviou '+notas.length+' fotos. Elas são partes da MESMA nota fiscal (a lista continua de uma foto na outra)?\n\nOK = juntar em uma só nota (linhas repetidas entre as fotos são ignoradas)\nCancelar = são notas diferentes')){
+    const vistos=new Set(),itens=[];
+    notas.forEach(n=>n.itens.forEach(i=>{if(i.seq>0){if(vistos.has(i.seq))return;vistos.add(i.seq)}itens.push(i)}));
+    notas=[{loja:notas.map(n=>n.loja).find(Boolean)||'',data:notas[0].data,itens}];toast('Fotos juntadas em uma nota: '+itens.length+' itens');return;
+  }
+  const nome=displayStore(notas.map(n=>n.loja).find(Boolean)||'');
+  if(confirm('As '+notas.length+' notas são do MESMO supermercado'+(nome?' ('+nome+')':'')+'?\n\nOK = usar o mesmo supermercado em todas\nCancelar = manter o supermercado lido em cada nota'))notas.forEach(n=>n.loja=nome);
+}
 function renderNotas(){
   $('receiptExtracted').innerHTML=notas.map((n,k)=>{n.itens.forEach(i=>i.m=match(i.nome,n.loja));
     return `<div class="panel" style="box-shadow:none;margin:10px 0 0"><div class="formgrid"><div><label>Supermercado</label><input data-n="${k}" data-f="loja" value="${esc(displayStore(n.loja))}" style="width:100%"></div><div><label>Data</label><input type="date" data-n="${k}" data-f="data" value="${n.data}" style="width:100%"></div></div>
-    <div style="overflow-x:auto"><table><tr><th></th><th>Na nota</th><th>Associar a</th><th>Qtd</th><th>Preço un.</th></tr>${n.itens.map((i,m)=>`<tr><td><input type="checkbox" checked data-n="${k}" data-i="${m}" data-f="on"></td><td>${esc(i.nome)}${i.m.st==='doubt'?' <b class="bad">⚠</b>':''}${i.m.alias?' <small title="Conversão já aprendida neste mercado">✓</small>':''}${i.m.other?' <small title="Associação vista em outro mercado">outro mercado</small>':''}</td><td><select data-n="${k}" data-i="${m}" data-f="assoc" style="max-width:190px">${i.m.st==='doubt'?'<option value="?">Confirme o item…</option>':''}${i.m.c.map((x,q)=>`<option value="${x.i.id}" ${i.m.st==='ok'&&q===0?'selected':''}>${esc(x.i.name)}</option>`).join('')}<option value="new" ${i.m.st==='new'?'selected':''}>➕ Novo: ${esc(tc(i.nome))}</option></select></td><td><input type="number" step="any" data-n="${k}" data-i="${m}" data-f="quantidade" value="${i.quantidade||1}" style="width:60px"></td><td><input type="number" step=".01" data-n="${k}" data-i="${m}" data-f="preco_unitario" value="${i.preco_unitario}" style="width:80px"></td></tr>`).join('')}</table></div></div>`}).join('')+'<p class="note">⚠ = dúvida: escolha o item certo ou crie um novo antes de salvar. Depois, dá para revisar no histórico.</p><button class="primary" id="saveNotas" style="width:100%;margin-top:6px">Salvar notas no histórico</button>';
+    <div style="overflow-x:auto"><table><tr><th></th><th>Na nota</th><th>Associar a</th><th>Qtd</th><th>Preço un.</th></tr>${n.itens.map((i,m)=>`<tr><td><input type="checkbox" checked data-n="${k}" data-i="${m}" data-f="on"></td><td>${esc(i.nome)}${i.m.st==='doubt'?' <b class="bad">⚠</b>':''}${i.m.alias?' <small title="Conversão já aprendida neste mercado">✓</small>':''}${i.m.other?' <small title="Associação vista em outro mercado">outro mercado</small>':''}</td><td><select data-n="${k}" data-i="${m}" data-f="assoc" style="max-width:190px">${i.m.st==='doubt'?'<option value="?">Confirme o item…</option>':''}${i.m.c.map((x,q)=>`<option value="${x.i.id}" ${i.m.st==='ok'&&q===0?'selected':''}>${esc(x.i.name)}</option>`).join('')}<option value="new" ${i.m.st==='new'?'selected':''}>➕ Novo: ${esc(tc(i.nome))}</option><option value="other">🔎 Outro item (digitar)…</option></select><input list="products" data-n="${k}" data-i="${m}" data-f="other" placeholder="Digite para filtrar" hidden style="max-width:190px;margin-top:4px"></td><td><input type="number" step="any" data-n="${k}" data-i="${m}" data-f="quantidade" value="${i.quantidade||1}" style="width:60px"></td><td><input type="number" step=".01" data-n="${k}" data-i="${m}" data-f="preco_unitario" value="${i.preco_unitario}" style="width:80px"></td></tr>`).join('')}</table></div></div>`}).join('')+'<p class="note">⚠ = dúvida: escolha o item certo ou crie um novo antes de salvar. Depois, dá para revisar no histórico.</p><button class="primary" id="saveNotas" style="width:100%;margin-top:6px">Salvar notas no histórico</button>';
   $('saveNotas').onclick=saveNotas;
+  $('receiptExtracted').onchange=e=>{const t=e.target;if(t.dataset.f==='assoc'){const o=document.querySelector(`[data-n="${t.dataset.n}"][data-i="${t.dataset.i}"][data-f="other"]`);o.hidden=t.value!=='other';if(!o.hidden)o.focus()}};
 }
 function saveNotas(){
   const val=(k,f,m)=>document.querySelector(`[data-n="${k}"][data-f="${f}"]${m===undefined?'':`[data-i="${m}"]`}`);
   if(notas.some((n,k)=>n.itens.some((_,m)=>val(k,'on',m).checked&&val(k,'assoc',m).value==='?')))return toast('Confirme os itens marcados com ⚠ antes de salvar');
+  const semOutro=notas.some((n,k)=>n.itens.some((_,m)=>val(k,'on',m).checked&&val(k,'assoc',m).value==='other'&&!data.items.some(x=>norm(x.name)===norm(val(k,'other',m).value))));
+  if(semOutro)return toast('Em "Outro item", digite o nome de um item que já existe na lista');
   let total=0;
   notas.forEach((n,k)=>{
     const loja=val(k,'loja').value.trim();if(n.loja&&loja&&aliasNorm(n.loja)!==aliasNorm(loja))setStore(n.loja,loja);
@@ -321,11 +334,12 @@ function saveNotas(){
       if(!val(k,'on',m).checked)return;
       const v=Number(val(k,'preco_unitario',m).value),q=Number(val(k,'quantidade',m).value)||1,as=val(k,'assoc',m).value;
       if(!(v>0))return;
-      let item=as==='new'?null:data.items.find(i=>String(i.id)===as);
+      let item=as==='new'?null:as==='other'?data.items.find(i=>norm(i.name)===norm(val(k,'other',m).value)):data.items.find(i=>String(i.id)===as);
       if(!item)data.items.push(item={id:uid(),name:tc(it.nome),cat:'Outros',checked:true});
       item.checked=true;
       putAlias(it.nome,item.name,loja);
-      data.prices.push({name:item.name,receiptName:it.nome,value:v,qty:q,date:dt,store:loja,ocr:true,grp});c++;
+      const rep=data.prices.find(p=>p.grp===grp&&p.name===item.name&&p.value===v);
+      if(rep)rep.qty=(rep.qty||1)+q;else data.prices.push({name:item.name,receiptName:it.nome,value:v,qty:q,date:dt,store:loja,ocr:true,grp});c++;
     });
     if(c){logActivity('Importou nota fiscal',(loja||'Nota')+' · '+c+' itens');total+=c}
   });
