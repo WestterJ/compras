@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V19 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V20 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -79,7 +79,7 @@ async function doPush(){
   const nw=data.items.filter(i=>!snap.items.has(i.id));
   if(nw.length){
     nw.forEach(i=>{if(!isUUID(i.id))i.id=uid()});
-    const {data:pr,error}=await sb.from('shopping_products').upsert(nw.map(i=>({list_id:listId,name:i.name,category_id:cats[i.cat]||null})),{onConflict:'list_id,name'}).select('id,name');
+    const {data:pr,error}=await sb.from('shopping_products').upsert([...new Map(nw.map(i=>[i.name,{list_id:listId,name:i.name,category_id:cats[i.cat]||null}])).values()],{onConflict:'list_id,name'}).select('id,name');
     if(error)throw error;const pm=Object.fromEntries(pr.map(p=>[p.name,p.id]));
     const {error:e2}=await sb.from('shopping_items').insert(nw.map(i=>({id:i.id,list_id:listId,product_id:pm[i.name],category_id:cats[i.cat]||null,name:i.name,is_checked:!!i.checked,added_by:me.id,checked_by:i.checked?me.id:null,checked_at:i.checked?now:null})));
     if(e2)throw e2;nw.forEach(i=>{i.pid=pm[i.name];snap.items.set(i.id,{checked:!!i.checked,name:i.name,cat:i.cat})});
@@ -105,7 +105,7 @@ async function doPush(){
       if(error)throw error;pu=snap.pur[g]={id:r.id,total:0};
     }
     const pm=await productIds(arr.map(p=>p.name));
-    const rows=arr.map(p=>({purchase_id:pu.id,product_id:pm[p.name]||null,product_name:p.receiptName||p.name,quantity:p.qty||1,unit:p.unit||'un',unit_price:p.value,total_price:+(p.value*(p.qty||1)).toFixed(2)}));
+    const rows=arr.map(p=>({purchase_id:pu.id,product_id:pm[p.name]||null,product_name:p.receiptName||p.name,quantity:p.qty||1,unit:p.unit||'un',unit_price:p.value,total_price:p.tot!=null?p.tot:+(p.value*(p.qty||1)).toFixed(2)}));
     const {data:ins,error}=await sb.from('shopping_purchase_items').insert(rows).select('id');if(error)throw error;ins.forEach((r,k)=>arr[k].pid=r.id);
     pu.total=+(pu.total+rows.reduce((s,r)=>s+r.total_price,0)).toFixed(2);
     const {error:e3}=await sb.from('shopping_purchases').update({total_amount:pu.total}).eq('id',pu.id);if(e3)throw e3;
@@ -335,11 +335,12 @@ function saveNotas(){
       const v=Number(val(k,'preco_unitario',m).value),q=Number(val(k,'quantidade',m).value)||1,as=val(k,'assoc',m).value;
       if(!(v>0))return;
       let item=as==='new'?null:as==='other'?data.items.find(i=>norm(i.name)===norm(val(k,'other',m).value)):data.items.find(i=>String(i.id)===as);
-      if(!item)data.items.push(item={id:uid(),name:tc(it.nome),cat:'Outros',checked:true});
+      if(!item){const nm=tc(it.nome);item=data.items.find(x=>norm(x.name)===norm(nm));if(!item)data.items.push(item={id:uid(),name:nm,cat:'Outros',checked:true})}
       item.checked=true;
       putAlias(it.nome,item.name,loja);
+      const tp=Number(it.total),tn=tp>0&&Math.abs(v*q-tp)<=0.03&&v===Number(it.preco_unitario)&&q===(Number(it.quantidade)||1)?+tp.toFixed(2):null;
       const rep=data.prices.find(p=>p.grp===grp&&p.name===item.name&&p.value===v);
-      if(rep)rep.qty=(rep.qty||1)+q;else data.prices.push({name:item.name,receiptName:it.nome,value:v,qty:q,date:dt,store:loja,ocr:true,grp});c++;
+      if(rep){rep.tot=+((rep.tot!=null?rep.tot:rep.value*(rep.qty||1))+(tn!=null?tn:v*q)).toFixed(2);rep.qty=+((rep.qty||1)+q).toFixed(3)}else data.prices.push({name:item.name,receiptName:it.nome,value:v,qty:q,tot:tn,date:dt,store:loja,ocr:true,grp});c++;
     });
     if(c){logActivity('Importou nota fiscal',(loja||'Nota')+' · '+c+' itens');total+=c}
   });

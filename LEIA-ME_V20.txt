@@ -1,0 +1,4 @@
+MINHA LISTA DE COMPRAS V20  (index.html + compras-supabase.js)
+- Corrige o erro "ON CONFLICT DO UPDATE command cannot affect row a second time": linhas repetidas da nota (ex.: Pudim x3) criavam itens novos com o mesmo nome e o envio tentava gravar o mesmo produto duas vezes. Agora itens com o mesmo nome são reaproveitados e o envio remove duplicados.
+- Total da última compra: passa a ser o total da ÚLTIMA COMPRA (não de tudo o que tem a mesma data), usando o total impresso na nota por linha quando disponível. Rótulo mostra data e mercado.
+- Itens repetidos na nota viram uma linha só com a quantidade somada e o total impresso somado.
