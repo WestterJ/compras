@@ -12,3 +12,4 @@
 - V18: removido Marcar todos; resumo persistente e orientações nos erros da análise de notas; aviso fixo com "Tentar de novo" quando o salvamento na nuvem falha.
 - V19: ordem alfabética, aviso de itens repetidos/parecidos e união de itens, histórico de atividades por data, importação com várias fotos (mesma nota / mesmo mercado), linhas repetidas somadas, associação a outro item digitando.
 - V20: corrige erro ao salvar nota com itens repetidos; total da última compra por compra e com totais impressos.
+- V21: histórico de notas movido para o topo de Notas fiscais e dados.
