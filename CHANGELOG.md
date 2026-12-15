@@ -2,6 +2,13 @@
 
 Reúne os antigos arquivos LEIA-ME (mais recente primeiro). Novas versões: acrescentar no topo.
 
+## V22 — base comum (15/12/2026)
+- Visual novo da família de apps: base comum em westterj.github.io/core (cores, fonte Inter, ícones desenhados, tema claro/escuro automático), destaque laranja do Compras.
+- Login no mesmo modelo dos outros apps, com "Esqueci a senha" e mensagens de erro em português.
+- Menu lateral marinho no computador; no celular, barra inferior com botão + e menu ☰ para as outras telas.
+- Agora é instalável no celular (manifest, ícones e service worker que limpa só o próprio cache).
+- CSS antigo (camadas V1 a V21) trocado por css/app.css; nenhuma regra de dados mudou.
+
 ## Resumo
 - V11: lista nativa (categorias recolhíveis, marcar todos, edição, mercado atual/sigla, filtro), associação de itens da nota com confirmação, revisão no histórico, JSON tolerante, prazo 130 s. Remove complementos V9/V10 e o carregador.
 - V10/V9 (Copilot): complemento da lista por script externo; não carregava (removido).

@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V21 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V22 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -206,12 +206,14 @@ function afterLogout(){
   $('aiBox').hidden=true;$('aiDenied').hidden=false;setSync('Desconectado','Desconectado');gate('Entre para acessar a lista da família.',true);
 }
 const cred=()=>({email:$('authEmail').value.trim(),password:$('authPass').value});
-$('btnLogin').onclick=async()=>{const {error}=await sb.auth.signInWithPassword(cred());auth(error?'Falha no login: '+error.message:'')};
+const authMsg=e=>({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme seu e-mail pelo link que enviamos antes de entrar.','User already registered':'Este e-mail já tem conta. Use Entrar ou Esqueci a senha.','Password should be at least 6 characters':'A senha precisa ter pelo menos 6 caracteres.'}[e&&e.message]||(e&&/leaked|pwned|compromised/i.test(e.message)?'Essa senha apareceu em vazamentos conhecidos. Escolha outra.':'Não foi possível concluir: '+(e&&e.message||'tente de novo.')));
+$('btnLogin').onclick=async()=>{const {error}=await sb.auth.signInWithPassword(cred());auth(error?authMsg(error):'')};
+$('btnReset').onclick=async()=>{const email=$('authEmail').value.trim();if(!email)return auth('Informe o e-mail para receber o link.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});auth(error?authMsg(error):'Enviamos um link para redefinir a senha.')};
 $('btnSignup').onclick=async()=>{
   const {data:d,error}=await sb.auth.signUp({...cred(),options:{emailRedirectTo:location.origin+location.pathname}});
-  auth(error?'Falha no cadastro: '+error.message:d.session?'':'Conta criada. Confirme o e-mail enviado para concluir o acesso.');
+  auth(error?authMsg(error):d.session?'':'Conta criada. Confirme o e-mail enviado para concluir o acesso.');
 };
-$('googleLogin').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)auth('Falha no login Google: '+error.message)};
+$('googleLogin').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)auth(authMsg(error))};
 $('googleLogout').onclick=()=>sb.auth.signOut();
 $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click()});
 window.cloudOn=()=>!!listId;
