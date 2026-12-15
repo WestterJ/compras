@@ -1,0 +1,16 @@
+{
+  "id": "./index.html",
+  "name": "Minha Lista de Compras",
+  "short_name": "Compras",
+  "description": "Lista de compras da família com preços, previsão de reposição e leitura de notas fiscais.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#003a70",
+  "theme_color": "#003a70",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
