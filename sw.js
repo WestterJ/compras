@@ -1,9 +1,9 @@
 /* Minha Lista de Compras — service worker.
    Sempre busca a versão nova na rede; usa o cache só quando está sem internet.
    Limpa apenas caches do próprio app (prefixo compras-), nunca os dos outros apps do domínio. */
-const VERSION = 'V22';
+const VERSION = 'V23';
 const CACHE = 'compras-' + VERSION.toLowerCase();
-const SHELL = ['./', './index.html', './manifest.webmanifest', './css/app.css?v=V22', './compras-supabase.js',
+const SHELL = ['./', './index.html', './manifest.webmanifest', './css/app.css?v=V23', './compras-supabase.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   '../core/css/tokens.css?v=1.0.1', '../core/css/components.css?v=1.0.1', '../core/js/icons.js?v=1.0.1'];
 

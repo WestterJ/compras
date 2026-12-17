@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V22 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V23 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -199,7 +199,7 @@ async function afterLogin(user){
     $('aiBox').hidden=!aiOk;$('aiDenied').hidden=aiOk;
     const nm=user.user_metadata?.nome;if(nm&&!data.profile.actor){data.profile.actor=nm;persist();render()}
     setSync('Sincronizado','Nuvem');auth('');unlock();
-  }catch(e){const m='Não foi possível carregar a lista: '+(e.message||e);await sb.auth.signOut();auth(m)}
+  }catch(e){const m='Não foi possível carregar a lista: '+(e.message||e);await sb.auth.signOut({scope:'local'});auth(m)}
 }
 function afterLogout(){
   me=listId=role=snap=null;aiOk=false;dirty=false;notas=[];resetData();
@@ -214,7 +214,7 @@ $('btnSignup').onclick=async()=>{
   auth(error?authMsg(error):d.session?'':'Conta criada. Confirme o e-mail enviado para concluir o acesso.');
 };
 $('googleLogin').onclick=async()=>{const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});if(error)auth(authMsg(error))};
-$('googleLogout').onclick=()=>sb.auth.signOut();
+$('googleLogout').onclick=()=>sb.auth.signOut({scope:'local'});
 $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').click()});
 window.cloudOn=()=>!!listId;
 window.saveActorName=n=>{if(me)sb.auth.updateUser({data:{nome:n}})};

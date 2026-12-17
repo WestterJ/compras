@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003a70">
-<title>Minha Lista de Compras | V22</title>
+<title>Minha Lista de Compras | V23</title>
 <meta name="description" content="Lista de compras da família com preços, previsão de reposição e leitura de notas fiscais.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../core/css/tokens.css?v=1.0.1">
 <link rel="stylesheet" href="../core/css/components.css?v=1.0.1">
-<link rel="stylesheet" href="css/app.css?v=V22">
+<link rel="stylesheet" href="css/app.css?v=V23">
 <script>/* tema antes de pintar a tela: claro, escuro ou automático */try{const t=localStorage.getItem('compras_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body class="locked">
@@ -33,13 +33,13 @@
   <div class="c-help" id="gateStatus" role="status" aria-live="polite"></div>
  </div></div></main></div>
 <header class="app-header">
- <div class="header-left"><button id="mobileMenu" class="mobile-menu-btn" aria-label="Abrir menu"><span data-icon="menu"></span></button><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V22 · Compras em família</small></div></div>
+ <div class="header-left"><button id="mobileMenu" class="mobile-menu-btn" aria-label="Abrir menu"><span data-icon="menu"></span></button><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V23 · Compras em família</small></div></div>
  <div class="header-actions"><span class="cloud-pill" id="headerSync"><span data-icon="cloud"></span><span>Modo local</span></span><button id="themeToggle" class="theme-toggle" aria-label="Alternar tema claro ou escuro" title="Alternar tema"><span data-icon="moon"></span></button></div>
 </header>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="app-shell">
  <aside class="app-sidebar" id="appSidebar" aria-label="Menu principal">
-  <div class="sidebar-brand"><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V22</small></div></div>
+  <div class="sidebar-brand"><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V23</small></div></div>
   <button class="sidebar-primary" id="sideAdd" type="button"><span data-icon="plus"></span><span>Novo produto</span></button>
   <div class="sidebar-divider"></div>
   <nav class="sidebar-nav">
@@ -536,7 +536,7 @@ render();
 
 <script src="../core/js/icons.js?v=1.0.1"></script>
 <script>
-/* V22: ícones da base comum em todo [data-icon], inclusive nos que o app desenhar depois */
+/* V23: ícones da base comum em todo [data-icon], inclusive nos que o app desenhar depois */
 (function(){const fill=r=>(r||document).querySelectorAll('[data-icon]:empty').forEach(el=>{el.innerHTML=CoreIcons.icon(el.dataset.icon)});fill();new MutationObserver(()=>fill()).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
