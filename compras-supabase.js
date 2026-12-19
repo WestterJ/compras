@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V23 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V24 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -161,7 +161,7 @@ window.save=function(){
   dirty=true;setSync('Sincronizando…','Sincronizando');clearTimeout(timer);timer=setTimeout(push,600);
 };
 const oi=$('importData').onchange;
-$('importData').onchange=e=>{if(listId&&!confirm('Importar o backup substitui a lista da nuvem. Continuar?')){e.target.value='';return}oi(e)};
+$('importData').onchange=async e=>{if(listId&&!(await CoreDialog.confirm({title:'Importar backup',message:'Importar o backup substitui a lista da nuvem. Continuar?',ok:'Substituir',danger:true}))){e.target.value='';return}oi(e)};
 const refresh=()=>{if(listId&&!dirty)busy=busy.then(()=>pull(listId)).then(()=>renderFamily()).catch(e=>setSync('Erro: '+e.message,'Erro'))};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 $('syncNow').onclick=()=>{refresh();toast('Sincronizando…')};
@@ -173,7 +173,7 @@ function renderFamily(){
   const rl={owner:'dono',editor:'pode editar',viewer:'só leitura'};
   $('familyBox').innerHTML='<label>Participantes</label>'+members.map(x=>`<div class="item"><div class="name">${esc(x.invited_email||(x.user_id===me.id?'Você':'Dono da lista'))}<small>${rl[x.role]}${x.user_id?'':' · convite pendente'}</small></div>${role==='owner'&&x.role!=='owner'?`<button class="small ghost" data-rm="${x.id}" title="Remover">×</button>`:''}</div>`).join('')+(role==='owner'?'<div class="row" style="margin-top:8px"><input id="invEmail" type="email" placeholder="E-mail de quem vai participar"><button class="small" id="invBtn">Convidar</button></div><p class="note">A pessoa entra com esse mesmo e-mail e o acesso é liberado automaticamente.</p>':'');
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{
-    if(!confirm('Remover este participante?'))return;
+    if(!(await CoreDialog.confirm({title:'Remover participante',message:'Remover este participante da lista?',ok:'Remover',danger:true})))return;
     const {error}=await sb.from('shopping_members').delete().eq('id',b.dataset.rm);
     if(error)return toast(error.message);await loadMembers();renderFamily();
   });
@@ -290,7 +290,7 @@ async function runAnalysis(files,keep){
   }
   $('cancelReceiptAI').hidden=true;$('analyzeReceiptPhotos').disabled=false;
   st.textContent=notas.length?'Revise os dados abaixo antes de salvar no histórico.':'Nenhuma nota foi lida; veja o motivo abaixo.';
-  showResumo();consolidar();if(notas.length)renderNotas();
+  showResumo();await consolidar();if(notas.length)renderNotas();
 }
 $('analyzeReceiptPhotos').onclick=()=>runAnalysis([...$('receiptPhotos').files].filter(f=>f.type.startsWith('image/')),false);
 $('retryFailed').onclick=()=>runAnalysis([...falhas],true);
@@ -306,15 +306,15 @@ function match(name,store){
     return{i,s:a.filter(x=>b.some(y=>x.startsWith(y)||y.startsWith(x))).length/Math.sqrt(a.length*b.length)}}).filter(x=>x.s>=.34).sort((x,y)=>y.s-x.s).slice(0,4);
   return{c,st:!c.length||c[0].s<.5?'new':c[0].s>=.85?'ok':'doubt'};
 }
-function consolidar(){
+async function consolidar(){
   if(notas.length<2)return;
-  if(confirm('Você enviou '+notas.length+' fotos. Elas são partes da MESMA nota fiscal (a lista continua de uma foto na outra)?\n\nOK = juntar em uma só nota (linhas repetidas entre as fotos são ignoradas)\nCancelar = são notas diferentes')){
+  if(await CoreDialog.confirm({title:'Várias fotos',message:'Você enviou '+notas.length+' fotos. Elas são partes da MESMA nota fiscal (a lista continua de uma foto na outra)?\n\nAo juntar, as linhas repetidas entre as fotos são ignoradas.',ok:'Juntar em uma nota',cancel:'São notas diferentes'})){
     const vistos=new Set(),itens=[];
     notas.forEach(n=>n.itens.forEach(i=>{if(i.seq>0){if(vistos.has(i.seq))return;vistos.add(i.seq)}itens.push(i)}));
     notas=[{loja:notas.map(n=>n.loja).find(Boolean)||'',data:notas[0].data,itens}];toast('Fotos juntadas em uma nota: '+itens.length+' itens');return;
   }
   const nome=displayStore(notas.map(n=>n.loja).find(Boolean)||'');
-  if(confirm('As '+notas.length+' notas são do MESMO supermercado'+(nome?' ('+nome+')':'')+'?\n\nOK = usar o mesmo supermercado em todas\nCancelar = manter o supermercado lido em cada nota'))notas.forEach(n=>n.loja=nome);
+  if(await CoreDialog.confirm({title:'Mesmo supermercado?',message:'As '+notas.length+' notas são do MESMO supermercado'+(nome?' ('+nome+')':'')+'?',ok:'Usar o mesmo em todas',cancel:'Manter o de cada nota'}))notas.forEach(n=>n.loja=nome);
 }
 function renderNotas(){
   $('receiptExtracted').innerHTML=notas.map((n,k)=>{n.itens.forEach(i=>i.m=match(i.nome,n.loja));
