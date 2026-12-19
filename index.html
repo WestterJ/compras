@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#003a70">
-<title>Minha Lista de Compras | V23</title>
+<title>Minha Lista de Compras | V24</title>
 <meta name="description" content="Lista de compras da família com preços, previsão de reposição e leitura de notas fiscais.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -13,8 +13,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../core/css/tokens.css?v=1.0.1">
-<link rel="stylesheet" href="../core/css/components.css?v=1.0.1">
-<link rel="stylesheet" href="css/app.css?v=V23">
+<link rel="stylesheet" href="../core/css/components.css?v=1.2.0">
+<link rel="stylesheet" href="css/app.css?v=V24">
 <script>/* tema antes de pintar a tela: claro, escuro ou automático */try{const t=localStorage.getItem('compras_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
 <body class="locked">
@@ -33,13 +33,13 @@
   <div class="c-help" id="gateStatus" role="status" aria-live="polite"></div>
  </div></div></main></div>
 <header class="app-header">
- <div class="header-left"><button id="mobileMenu" class="mobile-menu-btn" aria-label="Abrir menu"><span data-icon="menu"></span></button><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V23 · Compras em família</small></div></div>
+ <div class="header-left"><button id="mobileMenu" class="mobile-menu-btn" aria-label="Abrir menu"><span data-icon="menu"></span></button><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V24 · Compras em família</small></div></div>
  <div class="header-actions"><span class="cloud-pill" id="headerSync"><span data-icon="cloud"></span><span>Modo local</span></span><button id="themeToggle" class="theme-toggle" aria-label="Alternar tema claro ou escuro" title="Alternar tema"><span data-icon="moon"></span></button></div>
 </header>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="app-shell">
  <aside class="app-sidebar" id="appSidebar" aria-label="Menu principal">
-  <div class="sidebar-brand"><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V23</small></div></div>
+  <div class="sidebar-brand"><div class="brand-mark"><span data-icon="cart"></span></div><div class="brand-copy"><h1>Minha Lista de Compras</h1><small>V24</small></div></div>
   <button class="sidebar-primary" id="sideAdd" type="button"><span data-icon="plus"></span><span>Novo produto</span></button>
   <div class="sidebar-divider"></div>
   <nav class="sidebar-nav">
@@ -361,11 +361,11 @@ function renderRegItems(){
  bindEdits();
  box.querySelectorAll('[data-merge]').forEach(b=>b.onclick=()=>{mergeId=b.dataset.merge;render()});
  box.querySelectorAll('[data-mergeno]').forEach(b=>b.onclick=()=>{mergeId=null;render()});
- box.querySelectorAll('[data-mergeok]').forEach(b=>b.onclick=()=>{const drop=data.items.find(x=>String(x.id)===b.dataset.mergeok),v=b.closest('.item').querySelector('.m-in').value.trim(),keep=data.items.find(x=>norm(x.name)===norm(v));
+ box.querySelectorAll('[data-mergeok]').forEach(b=>b.onclick=async()=>{const drop=data.items.find(x=>String(x.id)===b.dataset.mergeok),v=b.closest('.item').querySelector('.m-in').value.trim(),keep=data.items.find(x=>norm(x.name)===norm(v));
   if(!keep||keep===drop)return toast('Escolha outro item existente da lista');
-  if(!confirm('Unir “'+drop.name+'” em “'+keep.name+'”? Preços e conversões passam para “'+keep.name+'”.'))return;mergeId=null;mergeItems(keep,drop);toast('Itens unidos')});
+  if(!(await CoreDialog.confirm({title:'Unir itens',message:'Unir “'+drop.name+'” em “'+keep.name+'”? Preços e conversões passam para “'+keep.name+'”.',ok:'Unir'})))return;mergeId=null;mergeItems(keep,drop);toast('Itens unidos')});
  box.querySelectorAll('[data-aldel]').forEach(b=>b.onclick=()=>{const a=data.aliases.find(x=>x.norm===b.dataset.aldel&&(x.store||'')===(b.dataset.ast||''));if(!a)return;if(!a.sent)data.aliases=data.aliases.filter(x=>x!==a);else{a.del=1;a.sent=1}save();toast('Conversão removida')});
- box.querySelectorAll('[data-regdel]').forEach(b=>b.onclick=()=>{const it=data.items.find(x=>String(x.id)===b.dataset.regdel);if(!it||!confirm('Excluir "'+it.name+'" da lista? O histórico de preços é mantido.'))return;data.items=data.items.filter(x=>x!==it);logActivity('Excluiu',it.name);save()});
+ box.querySelectorAll('[data-regdel]').forEach(b=>b.onclick=async()=>{const it=data.items.find(x=>String(x.id)===b.dataset.regdel);if(!it||!(await CoreDialog.confirm({title:'Excluir item',message:'Excluir "'+it.name+'" da lista? O histórico de preços é mantido.',ok:'Excluir',danger:true})))return;data.items=data.items.filter(x=>x!==it);logActivity('Excluiu',it.name);save()});
 }
 function renderPurchases(){
  const box=document.getElementById('purchHist');if(!box)return;
@@ -379,8 +379,8 @@ function renderPurchases(){
  box.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{openP=openP===b.dataset.pg?null:b.dataset.pg;render()});
  box.querySelectorAll('[data-pmeta]').forEach(b=>b.onclick=()=>{const g=b.dataset.pmeta,row=b.closest('.item'),st=row.querySelector('.pm-store').value.trim(),dt=row.querySelector('.pm-date').value;if(!dt)return toast('Informe a data');
   linesOf(g).forEach(p=>{p.store=st;p.date=dt;p.meta=1});openP=null;logActivity('Editou compra',(st||'Sem mercado')+' · '+dateBR(dt));save();toast('Compra atualizada')});
- box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{const g=b.dataset.pdel,ls=linesOf(g);if(!confirm('Excluir esta compra com '+ls.length+' itens do histórico?'))return;ls.forEach(rmLine);openP=null;logActivity('Excluiu compra',ls.length+' itens');save();toast('Compra excluída')});
- box.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=()=>{const p=data.prices[Number(b.dataset.ldel)];if(!p||!confirm('Remover "'+p.name+'" desta compra?'))return;rmLine(p);save()});
+ box.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{const g=b.dataset.pdel,ls=linesOf(g);if(!(await CoreDialog.confirm({title:'Excluir compra',message:'Excluir esta compra com '+ls.length+' itens do histórico?',ok:'Excluir',danger:true})))return;ls.forEach(rmLine);openP=null;logActivity('Excluiu compra',ls.length+' itens');save();toast('Compra excluída')});
+ box.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{const p=data.prices[Number(b.dataset.ldel)];if(!p||!(await CoreDialog.confirm({title:'Remover da compra',message:'Remover "'+p.name+'" desta compra?',ok:'Remover',danger:true})))return;rmLine(p);save()});
  box.querySelectorAll('[data-lf]').forEach(inp=>inp.onchange=()=>{const p=data.prices[Number(inp.dataset.k)],f=inp.dataset.lf;if(!p)return;
   if(f==='name'){const v=inp.value.trim();if(!v)return;let it=data.items.find(x=>norm(x.name)===norm(v));if(!it)data.items.push(it={id:uid(),name:v,cat:'Outros',checked:true});
    if(p.receiptName)putAlias(p.receiptName,it.name,p.store);
@@ -434,8 +434,8 @@ document.getElementById("addOpen").onclick=()=>document.getElementById("modal").
 document.getElementById("closePriceModal").onclick=()=>document.getElementById("priceModal").style.display="none";
 document.getElementById("quickPriceForm").onsubmit=e=>{e.preventDefault();const name=document.getElementById("qpName").value,value=Number(document.getElementById("qpValue").value),date=document.getElementById("qpDate").value,store=document.getElementById("qpStore").value.trim();if(!name||!(value>0)||!date)return;data.prices.push({name,value,date,store});logActivity("Registrou preço",name+" · "+money(value));document.getElementById("priceModal").style.display="none";save();toast("Preço registrado")};
 document.getElementById("closeModal").onclick=()=>document.getElementById("modal").style.display="none";
-document.getElementById("addForm").onsubmit=e=>{e.preventDefault();let name=document.getElementById("newName").value.trim(),cat=document.getElementById("newCat").value||categories[0];const sim=similarItems(name),x=sim[0]&&sim[0].i;
- if(x&&(norm(x.name)===norm(name)||confirm("Já existe um item parecido: “"+x.name+"” ("+x.cat+").\n\nÉ o mesmo item?\nOK = usar o item existente (volta para a lista de compras)\nCancelar = cadastrar “"+name+"” como item novo"))){x.checked=false;logActivity("Voltou à lista",x.name);save();e.target.reset();fillNewCat();document.getElementById("modal").style.display="none";toast("“"+x.name+"” voltou para a lista");return}
+document.getElementById("addForm").onsubmit=async e=>{e.preventDefault();let name=document.getElementById("newName").value.trim(),cat=document.getElementById("newCat").value||categories[0];const sim=similarItems(name),x=sim[0]&&sim[0].i;
+ if(x&&(norm(x.name)===norm(name)||await CoreDialog.confirm({title:"Item parecido",message:"Já existe um item parecido: “"+x.name+"” ("+x.cat+").\n\nÉ o mesmo item?",ok:"Usar o existente",cancel:"Cadastrar como novo"}))){x.checked=false;logActivity("Voltou à lista",x.name);save();e.target.reset();fillNewCat();document.getElementById("modal").style.display="none";toast("“"+x.name+"” voltou para a lista");return}
  data.items.push({id:uid(),name,cat,checked:false});logActivity("Adicionou",name);save();e.target.reset();fillNewCat();document.getElementById("modal").style.display="none";toast("Produto adicionado")};
 document.getElementById("priceDate").value=ymd();
 document.getElementById("priceForm").onsubmit=e=>{e.preventDefault();let name=document.getElementById("priceProduct").value.trim(),value=Number(document.getElementById("priceValue").value),date=document.getElementById("priceDate").value,store=document.getElementById("priceStore").value.trim();if(!name||!value||!date)return;
@@ -535,8 +535,9 @@ render();
 </script>
 
 <script src="../core/js/icons.js?v=1.0.1"></script>
+<script src="../core/js/dialogs.js?v=1.2.0"></script>
 <script>
-/* V23: ícones da base comum em todo [data-icon], inclusive nos que o app desenhar depois */
+/* V24: ícones da base comum em todo [data-icon], inclusive nos que o app desenhar depois */
 (function(){const fill=r=>(r||document).querySelectorAll('[data-icon]:empty').forEach(el=>{el.innerHTML=CoreIcons.icon(el.dataset.icon)});fill();new MutationObserver(()=>fill()).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))})();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

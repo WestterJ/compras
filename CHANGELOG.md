@@ -1,5 +1,8 @@
 # Minha Lista de Compras — histórico de versões
 
+## V24 — 19/12/2026
+- As 9 confirmações do navegador viraram janelas do design comum (core/js/dialogs.js), com botões que dizem o que fazem, como "Juntar em uma nota" ou "São notas diferentes", no lugar de OK e Cancelar.
+
 ## V23 — 17/12/2026
 - "Sair" desconecta só este navegador (scope local). Antes, sair derrubava a sessão em todos os aparelhos.
 - Trocar a senha continua desconectando todos os aparelhos, por segurança.
