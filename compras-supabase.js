@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V25 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V26 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -210,6 +210,7 @@ const authMsg=e=>({'Invalid login credentials':'E-mail ou senha incorretos.','Em
 $('btnLogin').onclick=async()=>{const {error}=await sb.auth.signInWithPassword(cred());auth(error?authMsg(error):'')};
 $('btnReset').onclick=async()=>{const email=$('authEmail').value.trim();if(!email)return auth('Informe o e-mail para receber o link.');const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});auth(error?authMsg(error):'Enviamos um link para redefinir a senha.')};
 $('btnSignup').onclick=async()=>{
+  if(($('authPass').value||'').length<8)return auth('Use uma senha com pelo menos 8 caracteres.');
   const {data:d,error}=await sb.auth.signUp({...cred(),options:{emailRedirectTo:location.origin+location.pathname}});
   auth(error?authMsg(error):d.session?'':'Conta criada. Confirme o e-mail enviado para concluir o acesso.');
 };
@@ -219,6 +220,8 @@ $('authPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('btnLogin').cl
 window.cloudOn=()=>!!listId;
 window.saveActorName=n=>{if(me)sb.auth.updateUser({data:{nome:n}})};
 sb.auth.onAuthStateChange((ev,s)=>setTimeout(()=>{
+  // V26: quem abre o link de "Esqueci a senha" cria a senha nova aqui (antes o app entrava sem pedir a senha nova).
+  if(ev==='PASSWORD_RECOVERY')CoreDialog.prompt({title:'Criar nova senha',message:'Você abriu o link de redefinição de senha.',label:'Nova senha',type:'password',minLength:8,ok:'Salvar senha'}).then(np=>{if(np)sb.auth.updateUser({password:np}).then(({error})=>toast(error?authMsg(error):'Senha atualizada.'))});
   if(s?.user&&me?.id!==s.user.id)afterLogin(s.user);
   else if(!s?.user){if(me)afterLogout();else gate('Entre para acessar a lista da família.',true)}
 },0));

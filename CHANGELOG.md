@@ -1,5 +1,9 @@
 # Minha Lista de Compras — histórico de versões
 
+## V26 — 20/12/2026
+- Senha nova com no mínimo 8 caracteres (cadastro e troca de senha). Quem já tem senha de 6 continua entrando normalmente.
+- "Esqueci a senha": ao abrir o link do e-mail, o app agora pede a senha nova (antes entrava sem trocar a senha).
+
 ## V25 — 20/12/2026
 - Importação de nota, "Outro item (digitar)": corrige o bloqueio quando o nome digitado não existia (agora cria o item).
 - Ao digitar, mostra os itens que já existem e parecidos (toque para usar), para evitar duplicidade.
