@@ -1,5 +1,9 @@
 # Minha Lista de Compras — histórico de versões
 
+## V27 — 20/12/2026
+- Importação de nota: o ⚠ some assim que você escolhe o item (ou desmarca a linha). Antes ele continuava aparecendo e não dava para saber qual linha ainda faltava.
+- Acima do botão Salvar aparece "Falta confirmar N itens" com os nomes. Ao tentar salvar com pendências, o app leva até a primeira linha, destaca as pendentes em vermelho e diz o nome do item.
+
 ## V26 — 20/12/2026
 - Senha nova com no mínimo 8 caracteres (cadastro e troca de senha). Quem já tem senha de 6 continua entrando normalmente.
 - "Esqueci a senha": ao abrir o link do e-mail, o app agora pede a senha nova (antes entrava sem trocar a senha).

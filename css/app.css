@@ -203,3 +203,8 @@ body.locked .app-shell, body.locked .app-header, body.locked .bottom-bar { displ
   .stat b { font-size: var(--fs-lg); }
 }
 @media (max-width: 520px) { .app-header .cloud-pill span:last-child { display: none; } .app-header .cloud-pill { padding: 6px; } }
+
+/* V27: linha da nota que ainda pede confirmação */
+tr.pendente td { background: var(--danger-soft); }
+tr.pendente select[data-f="assoc"] { outline: 2px solid var(--danger); outline-offset: 1px; }
+#faltaConfirmar { color: var(--danger-ink); font-weight: 700; }
