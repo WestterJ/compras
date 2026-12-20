@@ -1,4 +1,4 @@
-/* Minha Lista de Compras V24 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
+/* Minha Lista de Compras V25 — Supabase (projeto "Bases"): login, sincronização, família e IA de notas.
    O app exige login e não guarda dados no aparelho: tudo vem da nuvem após entrar. A chave abaixo é a publishable (pública); nunca use a service_role. */
 (()=>{
 const SB_URL='https://ytsabhbkywymtevkeokg.supabase.co',SB_KEY='sb_publishable_cyIolmmdF5zKN0rAOJQOXg_ECcSq7z6';
@@ -319,15 +319,33 @@ async function consolidar(){
 function renderNotas(){
   $('receiptExtracted').innerHTML=notas.map((n,k)=>{n.itens.forEach(i=>i.m=match(i.nome,n.loja));
     return `<div class="panel" style="box-shadow:none;margin:10px 0 0"><div class="formgrid"><div><label>Supermercado</label><input data-n="${k}" data-f="loja" value="${esc(displayStore(n.loja))}" style="width:100%"></div><div><label>Data</label><input type="date" data-n="${k}" data-f="data" value="${n.data}" style="width:100%"></div></div>
-    <div style="overflow-x:auto"><table><tr><th></th><th>Na nota</th><th>Associar a</th><th>Qtd</th><th>Preço un.</th></tr>${n.itens.map((i,m)=>`<tr><td><input type="checkbox" checked data-n="${k}" data-i="${m}" data-f="on"></td><td>${esc(i.nome)}${i.m.st==='doubt'?' <b class="bad">⚠</b>':''}${i.m.alias?' <small title="Conversão já aprendida neste mercado">✓</small>':''}${i.m.other?' <small title="Associação vista em outro mercado">outro mercado</small>':''}</td><td><select data-n="${k}" data-i="${m}" data-f="assoc" style="max-width:190px">${i.m.st==='doubt'?'<option value="?">Confirme o item…</option>':''}${i.m.c.map((x,q)=>`<option value="${x.i.id}" ${i.m.st==='ok'&&q===0?'selected':''}>${esc(x.i.name)}</option>`).join('')}<option value="new" ${i.m.st==='new'?'selected':''}>➕ Novo: ${esc(tc(i.nome))}</option><option value="other">🔎 Outro item (digitar)…</option></select><input list="products" data-n="${k}" data-i="${m}" data-f="other" placeholder="Digite para filtrar" hidden style="max-width:190px;margin-top:4px"></td><td><input type="number" step="any" data-n="${k}" data-i="${m}" data-f="quantidade" value="${i.quantidade||1}" style="width:60px"></td><td><input type="number" step=".01" data-n="${k}" data-i="${m}" data-f="preco_unitario" value="${i.preco_unitario}" style="width:80px"></td></tr>`).join('')}</table></div></div>`}).join('')+'<p class="note">⚠ = dúvida: escolha o item certo ou crie um novo antes de salvar. Depois, dá para revisar no histórico.</p><button class="primary" id="saveNotas" style="width:100%;margin-top:6px">Salvar notas no histórico</button>';
+    <div style="overflow-x:auto"><table><tr><th></th><th>Na nota</th><th>Associar a</th><th>Qtd</th><th>Preço un.</th></tr>${n.itens.map((i,m)=>`<tr><td><input type="checkbox" checked data-n="${k}" data-i="${m}" data-f="on"></td><td>${esc(i.nome)}${i.m.st==='doubt'?' <b class="bad">⚠</b>':''}${i.m.alias?' <small title="Conversão já aprendida neste mercado">✓</small>':''}${i.m.other?' <small title="Associação vista em outro mercado">outro mercado</small>':''}</td><td><select data-n="${k}" data-i="${m}" data-f="assoc" style="max-width:190px">${i.m.st==='doubt'?'<option value="?">Confirme o item…</option>':''}${i.m.c.map((x,q)=>`<option value="${x.i.id}" ${i.m.st==='ok'&&q===0?'selected':''}>${esc(x.i.name)}</option>`).join('')}<option value="new" ${i.m.st==='new'?'selected':''}>➕ Novo: ${esc(tc(i.nome))}</option><option value="other">🔎 Outro item (digitar)…</option></select><div data-n="${k}" data-i="${m}" data-f="obox" hidden class="obox"><input list="products" data-n="${k}" data-i="${m}" data-f="other" placeholder="Digite o nome do item" autocomplete="off" aria-label="Nome do item" style="width:100%"><div data-n="${k}" data-i="${m}" data-f="sugg" class="note" aria-live="polite"></div></div><div data-n="${k}" data-i="${m}" data-f="cbox" ${i.m.st==='new'?'':'hidden'} class="obox"><small>Categoria do item novo</small><select data-n="${k}" data-i="${m}" data-f="cat" aria-label="Categoria do item novo" style="width:100%">${catOpts(i.m.c[0]&&i.m.c[0].s>=.34?i.m.c[0].i.cat:'Outros')}</select></div></td><td><input type="number" step="any" data-n="${k}" data-i="${m}" data-f="quantidade" value="${i.quantidade||1}" style="width:60px"></td><td><input type="number" step=".01" data-n="${k}" data-i="${m}" data-f="preco_unitario" value="${i.preco_unitario}" style="width:80px"></td></tr>`).join('')}</table></div></div>`}).join('')+'<p class="note">⚠ = dúvida: escolha o item certo ou crie um novo antes de salvar. Depois, dá para revisar no histórico.</p><button class="primary" id="saveNotas" style="width:100%;margin-top:6px">Salvar notas no histórico</button>';
   $('saveNotas').onclick=saveNotas;
-  $('receiptExtracted').onchange=e=>{const t=e.target;if(t.dataset.f==='assoc'){const o=document.querySelector(`[data-n="${t.dataset.n}"][data-i="${t.dataset.i}"][data-f="other"]`);o.hidden=t.value!=='other';if(!o.hidden)o.focus()}};
+  const box=(t,f)=>document.querySelector(`[data-n="${t.dataset.n}"][data-i="${t.dataset.i}"][data-f="${f}"]`);
+  const sync=t=>{const as=box(t,'assoc').value,oth=box(t,'other'),nm=oth.value.trim(),ex=nm&&data.items.some(x=>norm(x.name)===norm(nm)),sg=box(t,'sugg');
+    box(t,'obox').hidden=as!=='other';box(t,'cbox').hidden=!(as==='new'||(as==='other'&&nm&&!ex));
+    if(as==='other'){const l=nm.length<2?[]:sugerir(nm);sg.innerHTML=!nm?'Digite para ver os itens que já existem.':ex?'✓ Item existente: será usado.':l.length?'Já existe algo parecido? Toque para usar: '+l.map(x=>`<button type="button" class="small" data-pick="${esc(x.name)}" style="margin:2px">${esc(x.name)}</button>`).join(''):'Nenhum item parecido: será criado como novo.'}};
+  $('receiptExtracted').onchange=e=>{const t=e.target;if(t.dataset.f==='assoc'){sync(t);if(t.value==='other')box(t,'other').focus()}};
+  $('receiptExtracted').oninput=e=>{const t=e.target;if(t.dataset.f==='other')sync(t)};
+  $('receiptExtracted').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;const o=box(b.parentNode,'other');o.value=b.dataset.pick;sync(o)};
 }
-function saveNotas(){
+const catOpts=sel=>categories.map(c=>`<option ${c===sel?'selected':''}>${esc(c)}</option>`).join('');
+function sugerir(q){const n=norm(q),a=data.items.filter(i=>norm(i.name).includes(n));return a.concat(similarItems(q).map(x=>x.i).filter(i=>!a.includes(i))).slice(0,5)}
+let salvando=false;
+async function saveNotas(){
+  if(salvando)return;
   const val=(k,f,m)=>document.querySelector(`[data-n="${k}"][data-f="${f}"]${m===undefined?'':`[data-i="${m}"]`}`);
   if(notas.some((n,k)=>n.itens.some((_,m)=>val(k,'on',m).checked&&val(k,'assoc',m).value==='?')))return toast('Confirme os itens marcados com ⚠ antes de salvar');
-  const semOutro=notas.some((n,k)=>n.itens.some((_,m)=>val(k,'on',m).checked&&val(k,'assoc',m).value==='other'&&!data.items.some(x=>norm(x.name)===norm(val(k,'other',m).value))));
-  if(semOutro)return toast('Em "Outro item", digite o nome de um item que já existe na lista');
+  if(notas.some((n,k)=>n.itens.some((_,m)=>val(k,'on',m).checked&&val(k,'assoc',m).value==='other'&&!val(k,'other',m).value.trim())))return toast('Em "Outro item", digite o nome do item (existente ou novo)');
+  salvando=true;try{
+  const decisoes=new Map();
+  for(const [k,n] of notas.entries())for(const [m,it] of n.itens.entries()){
+    if(!val(k,'on',m).checked||!(Number(val(k,'preco_unitario',m).value)>0))continue;
+    const as=val(k,'assoc',m).value,nm=as==='new'?tc(it.nome):as==='other'?val(k,'other',m).value.trim():'';
+    if(!nm||data.items.some(x=>norm(x.name)===norm(nm))||decisoes.has(norm(nm)))continue;
+    const sim=similarItems(nm);
+    if(sim.length){const x=sim[0].i;decisoes.set(norm(nm),await CoreDialog.confirm({title:'Já existe um item parecido',message:'Você vai criar “'+nm+'”, mas já existe “'+x.name+'”.\n\nÉ o mesmo item?',ok:'Sim, usar “'+x.name+'”',cancel:'Não, criar item novo'})?x:null)}
+    else decisoes.set(norm(nm),null)}
   let total=0;
   notas.forEach((n,k)=>{
     const loja=val(k,'loja').value.trim();if(n.loja&&loja&&aliasNorm(n.loja)!==aliasNorm(loja))setStore(n.loja,loja);
@@ -337,7 +355,7 @@ function saveNotas(){
       const v=Number(val(k,'preco_unitario',m).value),q=Number(val(k,'quantidade',m).value)||1,as=val(k,'assoc',m).value;
       if(!(v>0))return;
       let item=as==='new'?null:as==='other'?data.items.find(i=>norm(i.name)===norm(val(k,'other',m).value)):data.items.find(i=>String(i.id)===as);
-      if(!item){const nm=tc(it.nome);item=data.items.find(x=>norm(x.name)===norm(nm));if(!item)data.items.push(item={id:uid(),name:nm,cat:'Outros',checked:true})}
+      if(!item){const nm=as==='other'?val(k,'other',m).value.trim():tc(it.nome);item=data.items.find(x=>norm(x.name)===norm(nm))||decisoes.get(norm(nm));if(!item){const ct=val(k,'cat',m);data.items.push(item={id:uid(),name:nm,cat:(ct&&ct.value)||'Outros',checked:true})}}
       item.checked=true;
       putAlias(it.nome,item.name,loja);
       const tp=Number(it.total),tn=tp>0&&Math.abs(v*q-tp)<=0.03&&v===Number(it.preco_unitario)&&q===(Number(it.quantidade)||1)?+tp.toFixed(2):null;
@@ -348,6 +366,7 @@ function saveNotas(){
   });
   save();notas=[];$('receiptExtracted').innerHTML='';$('receiptPhotos').value='';$('receiptPhotoPreview').innerHTML='';$('receiptAiStatus').textContent='';
   toast(total+' item(ns) salvos no histórico');
+  }finally{salvando=false}
 }
 gate('Verificando acesso…',false);
 })();

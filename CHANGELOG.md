@@ -1,5 +1,11 @@
 # Minha Lista de Compras — histórico de versões
 
+## V25 — 20/12/2026
+- Importação de nota, "Outro item (digitar)": corrige o bloqueio quando o nome digitado não existia (agora cria o item).
+- Ao digitar, mostra os itens que já existem e parecidos (toque para usar), para evitar duplicidade.
+- Permite escolher a categoria do item novo (também em "➕ Novo").
+- Ao salvar, se o nome novo for parecido com um item existente, pergunta se é o mesmo item.
+
 ## V24 — 19/12/2026
 - As 9 confirmações do navegador viraram janelas do design comum (core/js/dialogs.js), com botões que dizem o que fazem, como "Juntar em uma nota" ou "São notas diferentes", no lugar de OK e Cancelar.
 
