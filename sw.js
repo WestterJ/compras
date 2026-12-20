@@ -5,7 +5,7 @@ const VERSION = 'V24';
 const CACHE = 'compras-' + VERSION.toLowerCase();
 const SHELL = ['./', './index.html', './manifest.webmanifest', './css/app.css?v=V24', './compras-supabase.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
-  '../core/css/tokens.css?v=1.3.0', '../core/css/components.css?v=1.3.0', '../core/js/icons.js?v=1.3.0', '../core/js/dialogs.js?v=1.3.0'];
+  '../core/css/tokens.css?v=1.3.1', '../core/css/components.css?v=1.3.1', '../core/js/icons.js?v=1.3.1', '../core/js/dialogs.js?v=1.3.1'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(new Request(u, { cache: 'reload' }))))).then(() => self.skipWaiting()));

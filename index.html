@@ -12,8 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../core/css/tokens.css?v=1.3.0">
-<link rel="stylesheet" href="../core/css/components.css?v=1.3.0">
+<link rel="stylesheet" href="../core/css/tokens.css?v=1.3.1">
+<link rel="stylesheet" href="../core/css/components.css?v=1.3.1">
 <link rel="stylesheet" href="css/app.css?v=V24">
 <script>/* tema antes de pintar a tela: claro, escuro ou automático */try{const t=localStorage.getItem('compras_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
 </head>
@@ -534,8 +534,8 @@ render();
 })();
 </script>
 
-<script src="../core/js/icons.js?v=1.3.0"></script>
-<script src="../core/js/dialogs.js?v=1.3.0"></script>
+<script src="../core/js/icons.js?v=1.3.1"></script>
+<script src="../core/js/dialogs.js?v=1.3.1"></script>
 <script>
 /* V24: ícones da base comum em todo [data-icon], inclusive nos que o app desenhar depois */
 (function(){const fill=r=>(r||document).querySelectorAll('[data-icon]:empty').forEach(el=>{el.innerHTML=CoreIcons.icon(el.dataset.icon)});fill();new MutationObserver(()=>fill()).observe(document.body,{childList:true,subtree:true});if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))})();
